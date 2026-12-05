@@ -1,0 +1,2 @@
+Serial: 4,641,652 bases | k=5 | 4,641,648 windows | 1,024 distinct | counting 0.434s
+MPI: node0, node1, node2 | 4,641,648 windows | all 1,024 counts match the serial baseline
