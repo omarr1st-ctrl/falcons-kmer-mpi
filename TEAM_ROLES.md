@@ -6,7 +6,7 @@ Project 7 · K-mer counting with MPI · 6 members
 | --- | --- | --- | --- |
 | [Omar Mamdouh](roles/Omar-Mamdouh.md) | Team leader and demo integration | `demo.command` | Coordinate the team's changes and run the checkpoint demo on the three course nodes. Show the serial result and the MPI comparison in one run. |
 | [Ahmed Ayman](roles/Ahmed-Ayman.md) | Data preparation | `src/fasta.py` | Read the FASTA sequence, validate the input, and document the accession and source of the reference genome. |
-| [Ibrahim Ahmed](roles/Ibrahim-Ahmed.md) | Serial baseline | `src/serial.py` | Count overlapping k-mers in one process. Return a frequency table that the team can use to verify the MPI result. |
+| [Ibrahim Osman](roles/Ibrahim-Osman.md) | Serial baseline | `src/serial.py` | Count overlapping k-mers in one process. Return a frequency table that the team can use to verify the MPI result. |
 | [Ahmed Eldeep](roles/Ahmed-Eldeep.md) | MPI implementation | `src/mpi_count.py` | Assign each window start to one rank, include the bases needed at chunk boundaries, and merge the local counts. |
 | [Ahmed Sherif](roles/Ahmed-Sherif.md) | Correctness testing | `tests/test_correctness.py` | Check hand-counted examples, especially windows that cross a boundary. Compare every frequency in the serial and MPI results. |
 | [Marwan Mohamed](roles/Marwan-Mohamed.md) | Performance measurement | `benchmarks/benchmark.py` | Repeat timings with the same input and different rank counts. Report the median runtime and speedup against the serial baseline. |
