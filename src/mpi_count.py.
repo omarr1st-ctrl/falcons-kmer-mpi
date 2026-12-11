@@ -1,0 +1,96 @@
+"""Count k-mers in parallel with MPI."""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+import time
+
+from mpi4py import MPI
+
+from .count_kmers import count, chunks, read_record
+
+
+def distributed_count(seq_on_root, k, comm):
+    """Count k-mers across MPI ranks.
+
+    Rank 0 receives the full sequence and returns the combined Counter.
+    Other ranks receive None and return None.
+    """
+    rank = comm.Get_rank()
+    size = comm.Get_size()
+
+    if rank == 0:
+        pieces = list(chunks(seq_on_root, k, size))
+    else:
+        pieces = None
+
+    local_seq = comm.scatter(pieces, root=0)
+
+    local_counts = count(local_seq, k)
+
+    partial_counts = comm.gather(local_counts, root=0)
+
+    if rank == 0:
+        result = Counter()
+        for partial in partial_counts:
+            result.update(partial)
+        return result
+
+    return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("fasta", type=Path)
+    parser.add_argument("--k", type=int, default=5)
+    args = parser.parse_args()
+
+    if args.k < 1:
+        parser.error("k must be positive")
+
+    comm = MPI.COMM_WORLD
+    rank = comm.Get_rank()
+
+    if rank == 0:
+        try:
+            seq = read_record(args.fasta)
+        except (ValueError, OSError) as error:
+            print(f"Input error: {error}", flush=True)
+            comm.Abort(1)
+    else:
+        seq = None
+
+    host = MPI.Get_processor_name()
+    hosts = comm.gather(host, root=0)
+
+    comm.Barrier()
+    start_time = time.perf_counter()
+
+    result = distributed_count(seq, args.k, comm)
+
+    elapsed = time.perf_counter() - start_time
+
+    if rank == 0:
+        reference = count(seq, args.k)
+        if result != reference:
+            raise RuntimeError(
+                "Parallel and serial count dictionaries differ"
+            )
+
+        print(
+            f"MPI ranks on nodes: "
+            f"{', '.join(f'{r}={name}' for r, name in enumerate(hosts))}"
+        )
+        print(
+            f"{sum(result.values()):,} windows | "
+            f"{len(result):,} distinct k-mers | "
+            f"distributed count and merge: {elapsed:.3f}s"
+        )
+        print("All k-mer counts match the serial reference.")
+
+        for kmer, frequency in sorted(result.items()):
+            print(f"{kmer}\t{frequency}")
+
+
+if __name__ == "__main__":
+    main()
