@@ -1,0 +1,12 @@
+1. Start the three course containers
+MPI launch: one process per container
+falcons-kmer-node0
+falcons-kmer-node1
+falcons-kmer-node2
+2. Small example: check each word by hand
+ACGTAC {'ACG': 1, 'CGT': 1, 'GTA': 1, 'TAC': 1}
+3. Team serial baseline on node0
+Serial: 4,641,652 bases | k=5 | 4,641,648 windows | 1,024 distinct | counting 0.394s
+4. Run the existing MPI checkpoint and its full frequency check
+MPI: falcons-kmer-node0, falcons-kmer-node1, falcons-kmer-node2 | 4,641,648 windows | all 1,024 counts match the serial baseline
+Selected experiment: hold the input fixed; vary k (3, 5, 7) and rank count. Measure merge time, distinct words, and total time.

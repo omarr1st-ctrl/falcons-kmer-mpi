@@ -10,13 +10,15 @@ The serial baseline needs Python 3 and its standard library.
 python3 count_kmers.py k12.fna.gz --k 5
 ```
 
-For the course demo, start Docker Desktop on a machine with the Week 2 course containers (node0, node1 and node2), their shared work volume, Open MPI and mpi4py. From the project directory, run:
+For the checkpoint demo, open Docker Desktop on a machine with the Week 2 image `scx61-week1-node0:latest` installed. On a new lab machine, tag the course image once with `docker tag scx61-week1-node0:latest falcons-kmer-mpi:latest`. From this folder run:
 
 ```sh
-bash demo.command
+bash checkpoint-demo.command
 ```
 
-The launcher starts the containers, runs the serial baseline and checks the three-rank count against it. The [recorded run](run.txt) found 4,641,648 windows and 1,024 distinct 5-mers. Every frequency matched.
+Docker Compose starts the **falcons-kmer-mpi** project using the included [Compose file](compose.yaml). Expand it in Docker Desktop to see **falcons-kmer-node0**, **falcons-kmer-node1**, and **falcons-kmer-node2**. Within this project's network, MPI can also address them by their service names node0, node1 and node2. Run `docker compose ps` here to see their status, or `docker compose stop` after the demo.
+
+See [the recorded run on the Falcons cluster](checkpoint-evidence.txt) for the three hostnames, the small example and the serial/MPI comparison.
 
 ## Materials
 

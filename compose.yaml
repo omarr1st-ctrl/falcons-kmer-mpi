@@ -1,0 +1,31 @@
+name: falcons-kmer-mpi
+x-node: &node
+  image: falcons-kmer-mpi
+  pull_policy: never
+  volumes:
+    - work:/home/student/work
+  healthcheck:
+    test: ["CMD-SHELL", "ssh-keyscan -T 1 127.0.0.1 2>/dev/null | grep -q ssh-"]
+    interval: 3s
+    timeout: 2s
+    retries: 15
+
+services:
+  node0:
+    <<: *node
+    container_name: falcons-kmer-node0
+    hostname: falcons-kmer-node0
+  node1:
+    <<: *node
+    container_name: falcons-kmer-node1
+    hostname: falcons-kmer-node1
+  node2:
+    <<: *node
+    container_name: falcons-kmer-node2
+    hostname: falcons-kmer-node2
+
+networks:
+  default:
+    internal: true
+volumes:
+  work:
