@@ -30,14 +30,14 @@ import socket
 import statistics
 import sys
 import time
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from count_kmers import chunks, count, read_record  # noqa: E402
+from src.fasta import read_record
+from src.serial import count
 
 TIMINGS_HEADER = ["input", "bases", "k", "mode", "ranks", "hosts", "trial", "seconds"]
 MERGE_HEADER = ["input", "bases", "k", "ranks", "hosts", "trial", "merge_seconds", "distinct"]
@@ -101,6 +101,7 @@ def run_serial(args) -> None:
 
 def run_mpi(args) -> None:
     from mpi4py import MPI
+    from src.mpi_count import distributed_count
 
     comm = MPI.COMM_WORLD
     rank, size = comm.rank, comm.size
@@ -109,7 +110,7 @@ def run_mpi(args) -> None:
             print(f"expected {args.ranks} ranks, mpirun started {size}", flush=True)
         comm.Abort(2)
 
-    seq = read_record(args.fasta)  # read before the timer starts, on every rank
+    seq = read_record(args.fasta) if rank == 0 else None
     label = args.label or args.fasta.name
     k = args.k
 
@@ -117,20 +118,12 @@ def run_mpi(args) -> None:
         """One full cycle; returns (elapsed_by_rank, merge_seconds, combined)."""
         comm.Barrier()
         started = MPI.Wtime()
-        pieces = list(chunks(seq, k, size)) if rank == 0 else None
-        data = comm.scatter(pieces, root=0)
-        local = count(data, k)
-        partials = comm.gather(local, root=0)
-        merge_start = MPI.Wtime() if rank == 0 else None
-        combined = None
-        if rank == 0:
-            combined = Counter()
-            for partial in partials:
-                combined.update(partial)
+        merge_times = []
+        combined = distributed_count(seq, k, comm, merge_times=merge_times)
         finished = MPI.Wtime()
         elapsed = comm.gather(finished - started, root=0)
         hosts = comm.gather(MPI.Get_processor_name(), root=0)
-        merge_seconds = (finished - merge_start) if rank == 0 else None
+        merge_seconds = merge_times[0] if rank == 0 else None
         return elapsed, merge_seconds, combined, hosts
 
     if rank == 0:

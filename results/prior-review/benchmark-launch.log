@@ -1,0 +1,4 @@
+Error response from daemon: No such container: node0
+Error response from daemon: No such container: node1
+Error response from daemon: No such container: node2
+failed to start containers: node0, node1, node2

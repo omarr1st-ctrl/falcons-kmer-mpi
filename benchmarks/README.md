@@ -29,7 +29,7 @@ shows what the course setup can do, not what three separate hosts would do. The
 ## Running it
 
 ```sh
-bash benchmarks/run_benchmarks.command            # k=5, ranks 1 2 3, 3 trials
+bash benchmarks/run_benchmarks.command            # k=3,5,7; ranks 1,2,3; 3 trials
 K="3 5 7" RANKS="1 2 3 4" TRIALS=5 bash benchmarks/run_benchmarks.command
 ```
 
@@ -56,8 +56,9 @@ and `k`, the median merge time and the number of distinct words, and writes
 | `results/summary.csv` | medians, speedup, merge median and distinct counts |
 | `results/timings.png` | median runtime and speedup against the rank count |
 
-The CSV starts with the header only. Rows are added by real runs on the course
-cluster; nothing in this directory is filled in by hand or estimated.
+The committed CSVs contain the final cluster run. Each launcher run stages a fresh
+work directory, writes new measurements, and replaces the local CSVs after summarizing.
+Regenerate the chart with `python3 benchmarks/plot_timings.py` (requires Matplotlib).
 
 ## Experiment plan
 

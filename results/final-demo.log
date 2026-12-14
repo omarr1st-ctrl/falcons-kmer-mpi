@@ -1,0 +1,50 @@
+ Container falcons-kmer-node0 Running 
+ Container falcons-kmer-node1 Running 
+ Container falcons-kmer-node2 Running 
+ Container falcons-kmer-node1 Waiting 
+ Container falcons-kmer-node2 Waiting 
+ Container falcons-kmer-node0 Waiting 
+ Container falcons-kmer-node1 Healthy 
+ Container falcons-kmer-node0 Healthy 
+ Container falcons-kmer-node2 Healthy 
+NAME                 IMAGE              COMMAND                  SERVICE   CREATED      STATUS                    PORTS
+falcons-kmer-node0   falcons-kmer-mpi   "/usr/local/bin/entr…"   node0     3 days ago   Up 53 seconds (healthy)   22/tcp
+falcons-kmer-node1   falcons-kmer-mpi   "/usr/local/bin/entr…"   node1     3 days ago   Up 53 seconds (healthy)   22/tcp
+falcons-kmer-node2   falcons-kmer-mpi   "/usr/local/bin/entr…"   node2     3 days ago   Up 53 seconds (healthy)   22/tcp
+test_k_larger_than_text (test_correctness.EdgeCases.test_k_larger_than_text) ... ok
+test_k_zero_is_rejected (test_correctness.EdgeCases.test_k_zero_is_rejected) ... ok
+test_last_start_position_is_counted (test_correctness.HandCountedExamples.test_last_start_position_is_counted) ... ok
+test_overlapping_repeats_are_not_lost (test_correctness.HandCountedExamples.test_overlapping_repeats_are_not_lost) ... ok
+test_smallest_word_length (test_correctness.HandCountedExamples.test_smallest_word_length) ... ok
+test_text_shorter_than_k (test_correctness.HandCountedExamples.test_text_shorter_than_k) ... ok
+test_window_at_a_partition_boundary (test_correctness.HandCountedExamples.test_window_at_a_partition_boundary) ... ok
+test_gzip_and_plain_fasta_match (test_fasta.FastaReaderTests.test_gzip_and_plain_fasta_match) ... ok
+test_k12_reference_length_and_parity_with_checkpoint (test_fasta.FastaReaderTests.test_k12_reference_length_and_parity_with_checkpoint) ... ok
+test_missing_header_is_rejected (test_fasta.FastaReaderTests.test_missing_header_is_rejected) ... ok
+test_non_acgt_base_is_rejected_with_cause (test_fasta.FastaReaderTests.test_non_acgt_base_is_rejected_with_cause) ... ok
+test_second_header_is_rejected (test_fasta.FastaReaderTests.test_second_header_is_rejected) ... ok
+test_team_example_returns_exact_uppercase_sequence (test_fasta.FastaReaderTests.test_team_example_returns_exact_uppercase_sequence) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.139s
+
+OK
+Four hand-counted windows on two ranks
+MPI ranks on nodes: 0=falcons-kmer-node0, 1=falcons-kmer-node1
+6 bases | k=3 | 4 windows | 4 distinct k-mers | distributed count and merge: 0.008440s
+All k-mer counts match the serial reference.
+ACG	1
+CGT	1
+GTA	1
+TAC	1
+One window on three ranks
+MPI ranks on nodes: 0=falcons-kmer-node0, 1=falcons-kmer-node1, 2=falcons-kmer-node2
+6 bases | k=6 | 1 windows | 1 distinct k-mers | distributed count and merge: 0.000096s
+All k-mer counts match the serial reference.
+ACGTAC	1
+Serial reference on the full input
+Serial: 4,641,652 bases | k=5 | 4,641,648 windows | 1,024 distinct | counting 0.394s
+Full input on three ranks
+MPI ranks on nodes: 0=falcons-kmer-node0, 1=falcons-kmer-node1, 2=falcons-kmer-node2
+4,641,652 bases | k=5 | 4,641,648 windows | 1,024 distinct k-mers | distributed count and merge: 0.154187s
+All k-mer counts match the serial reference.

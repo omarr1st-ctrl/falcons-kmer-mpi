@@ -1,29 +1,30 @@
 # Falcons K-mer Counter
 
-SCx61 distributed computing project. Count every overlapping word of length k in a DNA sequence, first in one Python process and then across MPI ranks. The ranks own different starting positions and read up to k−1 extra bases so that each window is counted exactly once.
+How does MPI affect the time it takes to count every overlapping word of length k in a DNA sequence? The Falcons team tested a 4,641,652-base E. coli K-12 record on three Docker containers sharing one physical host. [Input source and checksum](data/SOURCE.md) · [Team roles](TEAM_ROLES.md)
 
-## Run the Wednesday checkpoint
+## Run the final demo
 
-The serial baseline needs Python 3 and its standard library.
-
-```sh
-python3 count_kmers.py k12.fna.gz --k 5
-```
-
-For the checkpoint demo, open Docker Desktop on a machine with the Week 2 image `scx61-week1-node0:latest` installed. On a new lab machine, tag the course image once with `docker tag scx61-week1-node0:latest falcons-kmer-mpi:latest`. From this folder run:
+Open Docker Desktop on a machine with the course image installed. If the image still has its original course name, tag it once.
 
 ```sh
-bash checkpoint-demo.command
+docker tag scx61-week1-node0:latest falcons-kmer-mpi:latest
 ```
 
-Docker Compose starts the **falcons-kmer-mpi** project using the included [Compose file](compose.yaml). Expand it in Docker Desktop to see **falcons-kmer-node0**, **falcons-kmer-node1**, and **falcons-kmer-node2**. Within this project's network, MPI can also address them by their service names node0, node1 and node2. Run `docker compose ps` here to see their status, or `docker compose stop` after the demo.
+In the repository root run:
 
-See [the recorded run on the Falcons cluster](checkpoint-evidence.txt) for the three hostnames, the small example and the serial/MPI comparison.
+```sh
+bash demo.command
+```
 
-## Materials
+The launcher starts the three Compose services, runs the tests, shows a two-rank hand-counted example and a three-rank case with a single window, then compares the full MPI result with the serial reference. The final example uses one MPI rank per container. The checkpoint launcher also opens this demo. Use `docker compose stop` to stop the containers after the run. [Final demo output](results/final-demo.log)
 
-- [Discussion guide](discussion.md)
-- [Team roles and individual work files](TEAM_ROLES.md)
-- [K-12 reference sequence, NCBI RefSeq NC_000913.3](https://www.ncbi.nlm.nih.gov/nuccore/NC_000913.3)
+## Reproduce the performance measurements
 
-The planned extension compares k = 3, 5 and 7 to measure how the size of the frequency tables affects merge time as the rank count changes.
+```sh
+bash benchmarks/run_benchmarks.command
+python3 benchmarks/plot_timings.py
+```
+
+The chart command requires Matplotlib on the host. The benchmark takes one warm-up and three measured trials for each setting, using k = 3, 5 and 7 with serial and MPI at 1, 2 and 3 ranks. Both launchers call the team's final counter in `src/mpi_count.py`. The raw timings exclude file loading, process startup and validation. [Method](benchmarks/README.md) · [Raw times](results/timings.csv) · [Root merge times](results/merge_times.csv) · [Medians and speedup](results/summary.csv) · [Chart](results/timings.png)
+
+The [earlier review](results/prior-review/) preserves the measurements taken on commit d983a1a, including the original launcher failure. That launcher addressed containers by their old names. The final scripts use the Compose service name on the host and the service hostnames inside MPI. [Current cluster configuration](compose.yaml)

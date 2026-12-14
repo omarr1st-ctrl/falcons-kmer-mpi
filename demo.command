@@ -1,16 +1,15 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")"
-docker compose up -d --wait >/dev/null
-# The course containers share this work volume.
-folder=$(docker exec -u student falcons-kmer-node0 mktemp -d /home/student/work/falcons-kmer.XXXXXX)
-for file in count_kmers.py k12.fna.gz; do
-    docker exec -i -u student falcons-kmer-node0 tee "$folder/$file" < "$file" >/dev/null
-done
-for attempt in {1..30}; do
-    if docker exec -u student falcons-kmer-node0 ssh -o BatchMode=yes -o ConnectTimeout=2 node1 true 2>/dev/null &&
-       docker exec -u student falcons-kmer-node0 ssh -o BatchMode=yes -o ConnectTimeout=2 node2 true 2>/dev/null; then break; fi
-    sleep 1
-done
-docker exec -u student falcons-kmer-node0 python3 "$folder/count_kmers.py" "$folder/k12.fna.gz"
-docker exec -u student falcons-kmer-node0 mpirun --host node0,node1,node2 --map-by node -np 3 python3 "$folder/count_kmers.py" "$folder/k12.fna.gz" --mpi
+source scripts/cluster.sh
+stage_project
+docker compose ps
+root_python -m unittest discover -s tests -v
+echo 'Four hand-counted windows on two ranks'
+mpi_python 2 -m src.mpi_count data/example.fasta --k 3
+echo 'One window on three ranks'
+mpi_python 3 -m src.mpi_count data/example.fasta --k 6
+echo 'Serial reference on the full input'
+root_python -m src.serial k12.fna.gz --k 5
+echo 'Full input on three ranks'
+mpi_python 3 -m src.mpi_count k12.fna.gz --k 5 | awk 'NR <= 3'
