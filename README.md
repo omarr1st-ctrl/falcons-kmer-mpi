@@ -2,6 +2,8 @@
 
 How does MPI affect the time it takes to count every overlapping word of length k in a DNA sequence? The Falcons team tested a 4,641,652-base E. coli K-12 record on three Docker containers sharing one physical host. [Input source and checksum](data/SOURCE.md) · [Team roles](TEAM_ROLES.md)
 
+[Download the final presentation (PDF)](slides/Falcons-Kmer-Final.pdf)
+
 ## Run the final demo
 
 Open Docker Desktop on a machine with the course image installed. If the image still has its original course name, tag it once.
