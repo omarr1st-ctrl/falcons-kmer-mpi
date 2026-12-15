@@ -1,0 +1,20 @@
+test_k_larger_than_text (test_correctness.EdgeCases) ... ok
+test_k_zero_is_rejected (test_correctness.EdgeCases) ... ok
+test_last_start_position_is_counted (test_correctness.HandCountedExamples) ... ok
+test_overlapping_repeats_are_not_lost (test_correctness.HandCountedExamples) ... ok
+test_smallest_word_length (test_correctness.HandCountedExamples) ... ok
+test_text_shorter_than_k (test_correctness.HandCountedExamples) ... ok
+test_window_at_a_partition_boundary (test_correctness.HandCountedExamples) ... ok
+test_boundary_windows_for_many_rank_counts (test_correctness.PartitionTests) ... ok
+test_more_ranks_than_windows (test_correctness.PartitionTests) ... ok
+test_gzip_and_plain_fasta_match (test_fasta.FastaReaderTests) ... ok
+test_k12_reference_length_and_parity_with_checkpoint (test_fasta.FastaReaderTests) ... ok
+test_missing_header_is_rejected (test_fasta.FastaReaderTests) ... ok
+test_non_acgt_base_is_rejected_with_cause (test_fasta.FastaReaderTests) ... ok
+test_second_header_is_rejected (test_fasta.FastaReaderTests) ... ok
+test_team_example_returns_exact_uppercase_sequence (test_fasta.FastaReaderTests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.140s
+
+OK

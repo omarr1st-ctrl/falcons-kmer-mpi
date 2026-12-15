@@ -11,7 +11,7 @@ Project 7 · K-mer counting with MPI · 6 members
 | [Ahmed Sherif](roles/Ahmed-Sherif.md) | Correctness testing | `tests/test_correctness.py` | Check hand-counted examples, especially windows that cross a boundary. Compare every frequency in the serial and MPI results. |
 | [Marwan Mohamed](roles/Marwan-Mohamed.md) | Performance measurement | `benchmarks/benchmark.py` | Repeat timings with the same input and different rank counts. Report the median runtime and speedup against the serial baseline. |
 
-The paths above describe the planned repository layout. The checkpoint currently runs the data reader, serial counter, and MPI implementation together in `count_kmers.py`.
+The paths above are the project’s current files. The MPI implementation and partition tests both use the `chunks` function from the earlier checkpoint script, `count_kmers.py`.
 
 ## خطة تسليم الفريق حسب الجدول
 
