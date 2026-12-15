@@ -39,20 +39,33 @@ class EdgeCases(unittest.TestCase):
             count("ACGT", 0)
 
 
-class PartitionTests(unittest.TestCase):
-    """Check that ranks own every valid start exactly once."""
+class PartitioningTests(unittest.TestCase):
 
-    def test_boundary_windows_for_many_rank_counts(self):
-        for ranks in range(1, 8):
-            for seq in ("ACGTAC", "AAAAA"):
-                with self.subTest(ranks=ranks, seq=seq):
-                    merged = Counter()
+    def test_different_partition_counts_match_full_sequence(self):
+        examples = {
+            "ACGTAC": Counter({"ACG": 1, "CGT": 1, "GTA": 1, "TAC": 1}),
+            "AAAAA": Counter({"AAA": 3}),
+        }
+        for seq, expected in examples.items():
+            for ranks in range(1, 8):
+                with self.subTest(seq=seq, ranks=ranks):
+                    combined = Counter()
                     for piece in chunks(seq, 3, ranks):
-                        merged.update(count(piece, 3))
-                    self.assertEqual(merged, count(seq, 3))
+                        combined.update(count(piece, 3))
+                    self.assertEqual(combined, expected)
 
-    def test_more_ranks_than_windows(self):
-        self.assertEqual(list(chunks("ACG", 3, 3)), ["", "", "ACG"])
+    def test_empty_partitions_do_not_lose_kmers(self):
+        seq = "ACG"
+        k = 3
+        pieces = list(chunks(seq, k, 3))
+
+        self.assertEqual(pieces, ["", "", "ACG"])
+
+        combined = Counter()
+        for piece in pieces:
+            combined.update(count(piece, k))
+
+        self.assertEqual(combined, Counter({"ACG": 1}))
 
 
 if __name__ == "__main__":
